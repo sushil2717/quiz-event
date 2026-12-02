@@ -41,7 +41,7 @@
 
     .container {
       width: 100%;
-      max-width: 1160px;
+      max-width: 1200px;
       position: relative;
       z-index: 2;
     }
@@ -88,8 +88,8 @@
       border: 1px solid #e2e8f0;
       border-top: 6px solid var(--primary);
       border-radius: 22px;
-      padding: 38px;
-      max-width: 820px;
+      padding: 36px;
+      max-width: 900px;
       margin: 0 auto;
       text-align: center;
       box-shadow: var(--shadow-card);
@@ -98,35 +98,32 @@
 
     #setup-screen h1 {
       color: var(--primary);
-      font-size: 2.2rem;
+      font-size: 2.15rem;
       font-weight: 800;
       margin-bottom: 8px;
     }
 
     #setup-screen p {
       color: var(--text-muted);
-      margin-bottom: 24px;
-      font-size: 1.02rem;
+      margin-bottom: 22px;
+      font-size: 1rem;
     }
 
     .setup-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 16px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      margin-bottom: 20px;
       text-align: left;
     }
 
-    .form-group {
-      flex: 1;
-      min-width: 220px;
+    @media (max-width: 650px) {
+      .setup-top-row { grid-template-columns: 1fr; }
     }
 
     .form-group label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--primary);
       margin-bottom: 6px;
       font-weight: 700;
@@ -134,6 +131,7 @@
       letter-spacing: 0.5px;
     }
 
+    .form-group select,
     .form-group input[type="text"],
     .form-group input[type="number"] {
       width: 100%;
@@ -142,11 +140,12 @@
       border: 2px solid var(--border-soft);
       background: #f8fafc;
       color: var(--text-dark);
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
       transition: 0.2s;
     }
 
+    .form-group select:focus,
     .form-group input:focus {
       outline: none;
       border-color: var(--primary-light);
@@ -154,58 +153,28 @@
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
     }
 
-    .team-header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-
-    .team-section-title {
-      font-size: 0.92rem;
+    .section-label {
+      text-align: left;
+      font-size: 0.9rem;
       font-weight: 800;
       color: var(--accent-gold);
       text-transform: uppercase;
       letter-spacing: 0.5px;
-    }
-
-    .btn-add-team {
-      background: #ecfdf5;
-      color: #065f46;
-      border: 2px solid #10b981;
-      padding: 7px 16px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-add-team:hover {
-      background: #10b981;
-      color: #ffffff;
+      margin-bottom: 10px;
     }
 
     .team-inputs {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       background: #f8fafc;
-      padding: 18px;
+      padding: 16px;
       border-radius: 14px;
       border: 1px solid #e2e8f0;
-      max-height: 270px;
-      overflow-y: auto;
     }
 
-    .team-input-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .team-input-item input {
+    .team-inputs input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 9px;
@@ -215,28 +184,57 @@
       font-size: 0.95rem;
     }
 
-    .btn-remove-team {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
-      width: 34px;
-      height: 38px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: 0.2s;
+    /* Custom Matchup / Group Builder */
+    .matchup-builder {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+      text-align: left;
     }
 
-    .btn-remove-team:hover {
-      background: #ef4444;
-      color: #ffffff;
+    @media (max-width: 650px) {
+      .matchup-builder { grid-template-columns: 1fr; }
+    }
+
+    .builder-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .builder-box h4 {
+      color: var(--primary);
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .builder-box select {
+      width: 100%;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: #ffffff;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .builder-error {
+      color: var(--red-lose);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      display: none;
     }
 
     .file-drop-area {
       border: 2px dashed var(--primary-light);
       border-radius: 14px;
-      padding: 22px;
+      padding: 20px;
       background: #eff6ff;
       margin-bottom: 14px;
       cursor: pointer;
@@ -306,15 +304,95 @@
     #game-screen {
       display: none;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
+    /* Live Tournament Bracket Bar */
+    .bracket-panel {
+      background: var(--card-bg);
+      border: 1px solid #e2e8f0;
+      border-top: 5px solid var(--primary);
+      border-radius: 16px;
+      padding: 16px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bracket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bracket-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .bracket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .bracket-card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+
+    .bracket-card.active-match {
+      border-color: var(--accent-gold);
+      background: #fffbeb;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.15);
+    }
+
+    .bracket-card.completed-match {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .bracket-card-title {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .bracket-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .bracket-row.winner-tag {
+      color: var(--green-win);
+      font-weight: 800;
+    }
+
+    .bracket-row.elim-tag {
+      color: var(--red-lose);
+      text-decoration: line-through;
+      opacity: 0.7;
+    }
+
+    /* Active Match Header & Scoreboard */
     .tournament-header {
       background: var(--card-bg);
       border: 1px solid #e2e8f0;
       border-left: 6px solid var(--accent-gold);
       border-radius: 16px;
-      padding: 16px 24px;
+      padding: 15px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -332,7 +410,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       animation: floatSlow 3s ease-in-out infinite;
     }
 
@@ -352,7 +430,7 @@
       background: #f8fafc;
       border: 2px solid #e2e8f0;
       border-radius: 12px;
-      padding: 9px 16px;
+      padding: 8px 16px;
       min-width: 125px;
       text-align: center;
       transition: all 0.3s ease;
@@ -387,7 +465,7 @@
       background: var(--card-bg);
       border: 1px solid #e2e8f0;
       border-radius: 20px;
-      padding: 30px;
+      padding: 28px;
       box-shadow: var(--shadow-card);
     }
 
@@ -432,7 +510,7 @@
     .turn-info {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -440,10 +518,10 @@
       background: #e0e7ff;
       color: #3730a3;
       border: 1px solid #a5b4fc;
-      padding: 8px 16px;
+      padding: 8px 15px;
       border-radius: 20px;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
@@ -458,8 +536,8 @@
     }
 
     .timer-box {
-      width: 62px;
-      height: 62px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       border: 4px solid var(--primary);
       display: flex;
@@ -489,13 +567,13 @@
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
       color: #ffffff;
       border-radius: 16px;
-      padding: 32px;
-      font-size: 1.4rem;
+      padding: 30px;
+      font-size: 1.38rem;
       font-weight: 600;
       line-height: 1.45;
       text-align: center;
-      margin-bottom: 24px;
-      min-height: 125px;
+      margin-bottom: 22px;
+      min-height: 120px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -505,7 +583,7 @@
     .options-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 15px;
     }
 
     @media (max-width: 600px) {
@@ -517,9 +595,9 @@
       background: #f8fafc;
       border: 2px solid #cbd5e1;
       color: var(--text-dark);
-      padding: 16px 22px;
+      padding: 15px 20px;
       border-radius: 14px;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -603,7 +681,7 @@
     .controls-footer {
       display: flex;
       justify-content: flex-end;
-      margin-top: 26px;
+      margin-top: 24px;
     }
 
     /* Modals */
@@ -624,7 +702,7 @@
       border-top: 6px solid var(--primary);
       border-radius: 20px;
       padding: 32px;
-      max-width: 540px;
+      max-width: 560px;
       width: 100%;
       text-align: center;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
@@ -634,7 +712,7 @@
     .standings-list {
       margin: 20px 0;
       text-align: left;
-      max-height: 290px;
+      max-height: 300px;
       overflow-y: auto;
     }
 
@@ -665,7 +743,7 @@
       border-color: #fca5a5;
       background: #fef2f2;
       color: #991b1b;
-      opacity: 0.8;
+      opacity: 0.85;
     }
 
     .poll-bars {
@@ -699,30 +777,34 @@
 <canvas id="confetti-canvas"></canvas>
 
 <div class="container">
-  <!-- 1. TOURNAMENT SETUP & UPLOAD SCREEN -->
+  <!-- 1. TOURNAMENT SETUP & MATCHUP BUILDER -->
   <div id="setup-screen">
     <h1>Grand Quiz Competition Studio</h1>
-    <p>Add any number of teams, customize team names, upload category-based MCQs, and host a knockout tournament with random category questions & automatic tie-breakers.</p>
+    <p>Select 4-Team Knockout or 6-Team Cricket Group + Knockout format, name your teams, and choose which teams play together.</p>
 
     <div class="setup-top-row">
+      <div class="form-group">
+        <label for="tournament-format">Tournament Format (Number of Teams)</label>
+        <select id="tournament-format" onchange="handleFormatChange()">
+          <option value="4" selected>4 Teams — Knockout (Semifinal 1 &amp; 2 &rarr; Final)</option>
+          <option value="6">6 Teams — Cricket Format (Group A &amp; B &rarr; Semifinals &rarr; Final)</option>
+        </select>
+      </div>
       <div class="form-group">
         <label for="questions-per-turn">Questions Per Team (Each Round)</label>
         <input type="number" id="questions-per-turn" value="3" min="1" max="15" />
       </div>
-      <div class="form-group">
-        <label>Tournament Progression</label>
-        <input type="text" id="format-preview" readonly value="4 Teams → Semi-Final (Top 3) → Final (Top 2)" style="background:#eff6ff; color:#1e3a8a; border-color:#bfdbfe;" />
-      </div>
     </div>
 
-    <div class="team-header-bar">
-      <div class="team-section-title" id="team-count-label">Participating Teams (4)</div>
-      <button type="button" class="btn-add-team" onclick="addTeamField()">+ Add Team</button>
-    </div>
+    <div class="section-label">1. Customize Participating Team Names</div>
     <div class="team-inputs" id="team-inputs"></div>
 
+    <div class="section-label">2. Select Which Teams Play Together (Matchups / Groups)</div>
+    <div class="matchup-builder" id="matchup-builder"></div>
+    <div class="builder-error" id="builder-error">⚠️ Each team must be assigned to only one slot without duplicates.</div>
+
     <label class="file-drop-area" for="mcq-file">
-      <strong>📁 Click to Upload MCQ File (.csv or .json)</strong><br />
+      <strong>📁 3. Click to Upload MCQ File (.csv or .json)</strong><br />
       <small>Format: Question, Option A, Option B, Option C, Option D, Answer (A/B/C/D), Category (Optional)</small>
       <input type="file" id="mcq-file" accept=".csv,.json" />
     </label>
@@ -731,17 +813,28 @@
 
     <div>
       <button class="btn btn-secondary" onclick="downloadSampleCSV()">Download Sample CSV</button>
-      <button class="btn" id="start-btn" disabled onclick="startTournament()">Start Competition</button>
+      <button class="btn" id="start-btn" disabled onclick="startTournament()">Start Tournament</button>
     </div>
   </div>
 
   <!-- 2. LIVE TOURNAMENT GAME SCREEN -->
   <div id="game-screen">
+    <!-- Live Tournament Bracket -->
+    <div class="bracket-panel">
+      <div class="bracket-header">
+        <div class="bracket-title">🏆 Live Tournament Bracket &amp; Progression</div>
+        <div id="format-badge" style="font-size:0.85rem; font-weight:700; color:var(--text-muted);"></div>
+      </div>
+      <div class="bracket-grid" id="bracket-grid"></div>
+    </div>
+
+    <!-- Active Round Scoreboard -->
     <div class="tournament-header">
-      <div class="round-badge" id="round-title">Round 1: Qualifiers</div>
+      <div class="round-badge" id="round-title">Round 1</div>
       <div class="scoreboard" id="scoreboard"></div>
     </div>
 
+    <!-- Quiz Stage -->
     <div class="main-stage">
       <div class="top-bar">
         <div class="lifelines">
@@ -778,10 +871,10 @@
 <!-- Round Summary / Tie-Breaker / Final Modal -->
 <div class="modal-overlay" id="round-modal">
   <div class="modal-box">
-    <h2 id="modal-round-title" style="color: var(--primary); margin-bottom: 8px;">Round Complete</h2>
+    <h2 id="modal-round-title" style="color: var(--primary); margin-bottom: 8px;">Match Complete</h2>
     <p id="modal-round-subtitle" style="color: var(--text-muted); margin-bottom: 12px;"></p>
     <div class="standings-list" id="standings-list"></div>
-    <button class="btn" id="next-stage-btn">Start Next Round</button>
+    <button class="btn" id="next-stage-btn">Proceed</button>
   </div>
 </div>
 
@@ -790,8 +883,23 @@
   let categoryOrder = [];
   let categoryPointer = 0;
 
-  let teams = [];
-  let currentStage = 'ROUND_1';
+  let tournamentMode = 4; // 4 or 6
+  let allTeams = [];      // Master list of team objects { id, name, score, lifelines, status }
+  let activeMatchTeams = []; // Teams currently playing in the active match/group
+  let currentStage = '';  // 'SF1', 'SF2', 'FINAL' (for 4-team) | 'GROUP_A', 'GROUP_B', 'SF1', 'SF2', 'FINAL' (for 6-team)
+
+  // Shared question set for Group Stage (so all 3 teams in a group attempt the exact same questions)
+  let sharedRoundQuestions = [];
+
+  // Bracket State Tracker
+  let bracketState = {
+    groupA: { teams: [], standings: null, completed: false },
+    groupB: { teams: [], standings: null, completed: false },
+    sf1: { teams: [], winner: null, loser: null, scores: {}, completed: false },
+    sf2: { teams: [], winner: null, loser: null, scores: {}, completed: false },
+    final: { teams: [], winner: null, loser: null, scores: {}, completed: false }
+  };
+
   let isTieBreaker = false;
   let tieContext = null;
 
@@ -884,7 +992,7 @@
     canvas.height = window.innerHeight;
 
     const colors = ['#1e3a8a', '#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
-    const pieces = Array.from({ length: 140 }, () => ({
+    const pieces = Array.from({ length: 150 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height - canvas.height,
       w: Math.random() * 10 + 6,
@@ -916,57 +1024,101 @@
     animate();
   }
 
-  // --- DYNAMIC UNLIMITED TEAM MANAGEMENT ---
-  let teamNameValues = ['Team 1', 'Team 2', 'Team 3', 'Team 4'];
-
-  function syncTeamInputsFromDOM() {
-    const inputs = document.querySelectorAll('.team-name-field');
-    if (inputs.length > 0) {
-      teamNameValues = Array.from(inputs).map((inp, idx) => inp.value || `Team ${idx + 1}`);
-    }
+  // --- SETUP SCREEN: TEAM NAMES & USER-CONTROLLED MATCHUP BUILDER ---
+  function handleFormatChange() {
+    tournamentMode = parseInt(document.getElementById('tournament-format').value);
+    renderTeamInputs();
+    renderMatchupBuilder();
   }
 
   function renderTeamInputs() {
     const container = document.getElementById('team-inputs');
     container.innerHTML = '';
-
-    teamNameValues.forEach((name, idx) => {
-      const removeBtn = teamNameValues.length > 2
-        ? `<button type="button" class="btn-remove-team" title="Remove Team" onclick="removeTeamField(${idx})">✕</button>`
-        : '';
+    for (let i = 0; i < tournamentMode; i++) {
       container.innerHTML += `
-        <div class="team-input-item">
-          <input type="text" class="team-name-field" value="${name}" placeholder="Team ${idx + 1} Name" />
-          ${removeBtn}
+        <input type="text" id="team-name-${i}" value="Team ${i + 1}" placeholder="Team ${i + 1} Name" oninput="updateMatchupDropdownLabels()" />
+      `;
+    }
+  }
+
+  function getTeamNamesFromInputs() {
+    const names = [];
+    for (let i = 0; i < tournamentMode; i++) {
+      const val = document.getElementById(`team-name-${i}`).value.trim();
+      names.push(val || `Team ${i + 1}`);
+    }
+    return names;
+  }
+
+  function renderMatchupBuilder() {
+    const builder = document.getElementById('matchup-builder');
+    const names = getTeamNamesFromInputs();
+
+    const makeOptions = (selectedIdx) => names.map((n, idx) =>
+      `<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${n}</option>`
+    ).join('');
+
+    if (tournamentMode === 4) {
+      builder.innerHTML = `
+        <div class="builder-box">
+          <h4>Round 1 — Semifinal 1</h4>
+          <select id="slot-0" onchange="validateMatchups()">${makeOptions(0)}</select>
+          <div style="text-align:center; font-weight:800; color:var(--accent-gold); margin:4px 0;">VS</div>
+          <select id="slot-1" onchange="validateMatchups()">${makeOptions(1)}</select>
+        </div>
+        <div class="builder-box">
+          <h4>Round 2 — Semifinal 2</h4>
+          <select id="slot-2" onchange="validateMatchups()">${makeOptions(2)}</select>
+          <div style="text-align:center; font-weight:800; color:var(--accent-gold); margin:4px 0;">VS</div>
+          <select id="slot-3" onchange="validateMatchups()">${makeOptions(3)}</select>
         </div>
       `;
-    });
-
-    const count = teamNameValues.length;
-    document.getElementById('team-count-label').textContent = `Participating Teams (${count})`;
-
-    let previewText = '';
-    if (count >= 5) previewText = `${count} Teams → Semi-Final (Top 4) → Final (Top 2)`;
-    else if (count === 4) previewText = `4 Teams → Semi-Final (Top 3) → Final (Top 2)`;
-    else if (count === 3) previewText = `3 Teams → Semi-Final (All 3) → Final (Top 2)`;
-    else previewText = `2 Teams → Direct Grand Final`;
-    document.getElementById('format-preview').value = previewText;
+    } else {
+      builder.innerHTML = `
+        <div class="builder-box">
+          <h4>Group A (Top 2 Qualify)</h4>
+          <select id="slot-0" onchange="validateMatchups()">${makeOptions(0)}</select>
+          <select id="slot-1" onchange="validateMatchups()">${makeOptions(1)}</select>
+          <select id="slot-2" onchange="validateMatchups()">${makeOptions(2)}</select>
+        </div>
+        <div class="builder-box">
+          <h4>Group B (Top 2 Qualify)</h4>
+          <select id="slot-3" onchange="validateMatchups()">${makeOptions(3)}</select>
+          <select id="slot-4" onchange="validateMatchups()">${makeOptions(4)}</select>
+          <select id="slot-5" onchange="validateMatchups()">${makeOptions(5)}</select>
+        </div>
+      `;
+    }
+    validateMatchups();
   }
 
-  function addTeamField() {
-    syncTeamInputsFromDOM();
-    teamNameValues.push(`Team ${teamNameValues.length + 1}`);
-    renderTeamInputs();
+  function updateMatchupDropdownLabels() {
+    const names = getTeamNamesFromInputs();
+    for (let s = 0; s < tournamentMode; s++) {
+      const sel = document.getElementById(`slot-${s}`);
+      if (!sel) continue;
+      Array.from(sel.options).forEach((opt, idx) => {
+        opt.textContent = names[idx];
+      });
+    }
   }
 
-  function removeTeamField(index) {
-    syncTeamInputsFromDOM();
-    if (teamNameValues.length <= 2) return;
-    teamNameValues.splice(index, 1);
-    renderTeamInputs();
+  function validateMatchups() {
+    const chosen = [];
+    for (let s = 0; s < tournamentMode; s++) {
+      const sel = document.getElementById(`slot-${s}`);
+      if (sel) chosen.push(parseInt(sel.value));
+    }
+    const hasDuplicates = new Set(chosen).size !== tournamentMode;
+    document.getElementById('builder-error').style.display = hasDuplicates ? 'block' : 'none';
+    const hasQuestions = getRemainingQuestionCount() >= 4;
+    document.getElementById('start-btn').disabled = hasDuplicates || !hasQuestions;
+    return !hasDuplicates;
   }
 
+  // Initialize Setup Screen
   renderTeamInputs();
+  renderMatchupBuilder();
 
   // --- RFC-4180 COMPLIANT CSV PARSER ---
   function splitCSVLine(line) {
@@ -1055,14 +1207,13 @@
           categoryPools[cat].push(q);
         });
 
-        // Shuffle every category pool immediately so questions are randomized
         categoryOrder = Object.keys(categoryPools);
         categoryOrder.forEach(cat => shuffleArray(categoryPools[cat]));
         categoryPointer = 0;
 
         document.getElementById('file-status').textContent =
           `✅ Loaded & shuffled ${parsedList.length} questions across ${categoryOrder.length} categor${categoryOrder.length === 1 ? 'y' : 'ies'} (${categoryOrder.join(', ')})!`;
-        document.getElementById('start-btn').disabled = false;
+        validateMatchups();
       } catch (err) {
         document.getElementById('file-status').textContent = `❌ Error: ${err.message}`;
         document.getElementById('start-btn').disabled = true;
@@ -1075,7 +1226,6 @@
     return Object.values(categoryPools).reduce((sum, arr) => sum + arr.length, 0);
   }
 
-  // Pulls a random question from the current category in rotation
   function drawNextCategoryQuestion() {
     if (getRemainingQuestionCount() === 0) {
       alert("All uploaded questions have been used!");
@@ -1095,73 +1245,217 @@
     return null;
   }
 
-  // --- TOURNAMENT FLOW ---
+  // --- TOURNAMENT INITIALIZATION ---
   function startTournament() {
+    if (!validateMatchups()) return;
     ensureAudio();
-    syncTeamInputsFromDOM();
-    questionsPerTurn = parseInt(document.getElementById('questions-per-turn').value) || 3;
 
-    // Re-shuffle category order and question pools at the start of every match
+    questionsPerTurn = parseInt(document.getElementById('questions-per-turn').value) || 3;
     shuffleArray(categoryOrder);
     categoryOrder.forEach(cat => shuffleArray(categoryPools[cat]));
     categoryPointer = 0;
 
-    teams = teamNameValues.map((name, idx) => ({
+    const names = getTeamNamesFromInputs();
+    allTeams = names.map((name, idx) => ({
       id: idx,
-      name: name.trim() || `Team ${idx + 1}`,
+      name: name,
       score: 0,
-      lifelines: { fifty: true, poll: true, flip: true }
+      lifelines: { fifty: true, poll: true, flip: true },
+      eliminated: false
     }));
 
-    currentStage = teams.length === 2 ? 'FINAL' : 'ROUND_1';
+    // Read user-assigned slots from Matchup Builder
+    const slotTeams = [];
+    for (let s = 0; s < tournamentMode; s++) {
+      const teamIdx = parseInt(document.getElementById(`slot-${s}`).value);
+      slotTeams.push(allTeams[teamIdx]);
+    }
+
+    // Reset Bracket State
+    bracketState = {
+      groupA: { teams: [], standings: null, completed: false },
+      groupB: { teams: [], standings: null, completed: false },
+      sf1: { teams: [], winner: null, loser: null, scores: {}, completed: false },
+      sf2: { teams: [], winner: null, loser: null, scores: {}, completed: false },
+      final: { teams: [], winner: null, loser: null, scores: {}, completed: false }
+    };
+
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'flex';
+
+    if (tournamentMode === 4) {
+      document.getElementById('format-badge').textContent = '4-Team Knockout Format';
+      bracketState.sf1.teams = [slotTeams[0], slotTeams[1]];
+      bracketState.sf2.teams = [slotTeams[2], slotTeams[3]];
+      beginMatch('SF1', bracketState.sf1.teams);
+    } else {
+      document.getElementById('format-badge').textContent = '6-Team Cricket Group + Knockout Format';
+      bracketState.groupA.teams = [slotTeams[0], slotTeams[1], slotTeams[2]];
+      bracketState.groupB.teams = [slotTeams[3], slotTeams[4], slotTeams[5]];
+      beginMatch('GROUP_A', bracketState.groupA.teams);
+    }
+  }
+
+  function beginMatch(stageKey, participatingTeams) {
+    currentStage = stageKey;
     isTieBreaker = false;
     tieContext = null;
     activeTeamIndex = 0;
     questionNumberInTurn = 0;
 
-    document.getElementById('setup-screen').style.display = 'none';
-    document.getElementById('game-screen').style.display = 'flex';
+    // Reset round scores & lifelines for participating teams
+    activeMatchTeams = participatingTeams.map(t => {
+      t.score = 0;
+      t.lifelines = { fifty: true, poll: true, flip: true };
+      return t;
+    });
 
-    setupRoundUI();
+    // Requirement 2: In Group Stage, all 3 teams in a group attempt the SAME quiz questions
+    sharedRoundQuestions = [];
+    if (stageKey === 'GROUP_A' || stageKey === 'GROUP_B') {
+      for (let q = 0; q < questionsPerTurn; q++) {
+        const drawn = drawNextCategoryQuestion();
+        if (drawn) sharedRoundQuestions.push(drawn);
+      }
+    }
+
+    updateStageHeaderUI();
+    renderLiveBracket();
     loadTurnQuestion();
   }
 
-  function setupRoundUI() {
+  function updateStageHeaderUI() {
     const badge = document.getElementById('round-title');
     if (isTieBreaker) {
       badge.className = 'round-badge tie-breaker';
       badge.textContent = '⚡ Sudden-Death Tie-Breaker';
-    } else {
-      badge.className = 'round-badge';
-      const labels = {
-        ROUND_1: 'Round 1: Qualifiers',
-        SEMI_FINAL: 'Round 2: Semi-Final',
-        FINAL: 'Round 3: Grand Final'
-      };
-      badge.textContent = labels[currentStage];
+      return;
     }
-    renderScoreboard();
+
+    badge.className = 'round-badge';
+    const titles = {
+      GROUP_A: 'Round 1 — Group A Match (Same Questions)',
+      GROUP_B: 'Round 1 — Group B Match (Same Questions)',
+      SF1: tournamentMode === 4 ? 'Round 1 — Semifinal 1' : 'Round 2 — Semifinal 1 (Grp A #1 vs Grp B #2)',
+      SF2: tournamentMode === 4 ? 'Round 2 — Semifinal 2' : 'Round 2 — Semifinal 2 (Grp B #1 vs Grp A #2)',
+      FINAL: tournamentMode === 4 ? 'Final Round — Championship Match' : 'Round 3 — Grand Final'
+    };
+    badge.textContent = titles[currentStage] || 'Quiz Match';
+  }
+
+  // --- LIVE BRACKET RENDERER ---
+  function renderLiveBracket() {
+    const grid = document.getElementById('bracket-grid');
+    let html = '';
+
+    if (tournamentMode === 6) {
+      // Group A Card
+      html += renderGroupBracketCard('Group A', bracketState.groupA, currentStage === 'GROUP_A');
+      // Group B Card
+      html += renderGroupBracketCard('Group B', bracketState.groupB, currentStage === 'GROUP_B');
+    }
+
+    // Semifinal 1 Card
+    html += renderKnockoutBracketCard('Semifinal 1', bracketState.sf1, currentStage === 'SF1');
+    // Semifinal 2 Card
+    html += renderKnockoutBracketCard('Semifinal 2', bracketState.sf2, currentStage === 'SF2');
+    // Grand Final Card
+    html += renderKnockoutBracketCard('Grand Final', bracketState.final, currentStage === 'FINAL');
+
+    grid.innerHTML = html;
+  }
+
+  function renderGroupBracketCard(title, groupObj, isActive) {
+    const statusClass = isActive ? 'active-match' : (groupObj.completed ? 'completed-match' : '');
+    let rowsHtml = '';
+
+    if (groupObj.completed && groupObj.standings) {
+      groupObj.standings.forEach((entry, idx) => {
+        const isQual = idx < 2;
+        const tag = idx === 0 ? 'Winner (Q)' : idx === 1 ? 'Runner-up (Q)' : 'Eliminated';
+        rowsHtml += `
+          <div class="bracket-row ${isQual ? 'winner-tag' : 'elim-tag'}">
+            <span>${entry.team.name}</span>
+            <span>${entry.score} pts • ${tag}</span>
+          </div>
+        `;
+      });
+    } else {
+      groupObj.teams.forEach(t => {
+        rowsHtml += `
+          <div class="bracket-row">
+            <span>${t.name}</span>
+            <span>${isActive ? t.score + ' pts' : 'Pending'}</span>
+          </div>
+        `;
+      });
+    }
+
+    return `
+      <div class="bracket-card ${statusClass}">
+        <div class="bracket-card-title">${title} ${isActive ? '• LIVE' : ''}</div>
+        ${rowsHtml}
+      </div>
+    `;
+  }
+
+  function renderKnockoutBracketCard(title, matchObj, isActive) {
+    const statusClass = isActive ? 'active-match' : (matchObj.completed ? 'completed-match' : '');
+    let rowsHtml = '';
+
+    if (matchObj.teams.length === 0) {
+      rowsHtml = `<div class="bracket-row" style="color:var(--text-muted);"><span>TBD</span><span>Awaiting Qualifiers</span></div>`;
+    } else {
+      matchObj.teams.forEach(t => {
+        const isWinner = matchObj.completed && matchObj.winner && matchObj.winner.id === t.id;
+        const isLoser = matchObj.completed && matchObj.loser && matchObj.loser.id === t.id;
+        const scoreVal = matchObj.completed ? (matchObj.scores[t.id] ?? 0) : (isActive ? t.score : '-');
+        const label = isWinner ? (title === 'Grand Final' ? '🏆 CHAMPION' : 'Qualified') : (isLoser ? 'Eliminated' : '');
+
+        rowsHtml += `
+          <div class="bracket-row ${isWinner ? 'winner-tag' : (isLoser ? 'elim-tag' : '')}">
+            <span>${t.name}</span>
+            <span>${scoreVal !== '-' ? scoreVal + ' pts' : 'TBD'} ${label ? '• ' + label : ''}</span>
+          </div>
+        `;
+      });
+    }
+
+    return `
+      <div class="bracket-card ${statusClass}">
+        <div class="bracket-card-title">${title} ${isActive ? '• LIVE' : ''}</div>
+        ${rowsHtml}
+      </div>
+    `;
   }
 
   function renderScoreboard() {
     const board = document.getElementById('scoreboard');
-    board.innerHTML = teams.map((t, idx) => `
+    board.innerHTML = activeMatchTeams.map((t, idx) => `
       <div class="team-card ${idx === activeTeamIndex ? 'active-turn' : ''}">
         <div class="t-name">${t.name}</div>
         <div class="t-score">${t.score} pts</div>
       </div>
     `).join('');
+    renderLiveBracket();
   }
 
+  // --- QUESTION LOADING & TURN LOGIC ---
   function loadTurnQuestion() {
-    currentQuestion = drawNextCategoryQuestion();
+    // In Group A or Group B, every team in the group receives the exact same question sequence
+    if (!isTieBreaker && (currentStage === 'GROUP_A' || currentStage === 'GROUP_B')) {
+      currentQuestion = sharedRoundQuestions[questionNumberInTurn];
+    } else {
+      currentQuestion = drawNextCategoryQuestion();
+    }
+
     if (!currentQuestion) return;
 
     isLocked = false;
     selectedOptionIndex = null;
     document.getElementById('lock-btn').disabled = true;
 
-    const currentTeam = teams[activeTeamIndex];
+    const currentTeam = activeMatchTeams[activeTeamIndex];
     const totalQsThisTurn = isTieBreaker ? 1 : questionsPerTurn;
     renderScoreboard();
 
@@ -1192,7 +1486,6 @@
     startTimer();
   }
 
-  // 30-Second Timer
   function startTimer() {
     clearInterval(timerInterval);
     timeLeft = 30;
@@ -1253,7 +1546,7 @@
       correctBtn.classList.add('correct');
 
       if (selectedOptionIndex === correctIdx) {
-        teams[activeTeamIndex].score += 10;
+        activeMatchTeams[activeTeamIndex].score += 10;
         renderScoreboard();
         SoundFX.correct();
       } else {
@@ -1277,52 +1570,46 @@
       questionNumberInTurn = 0;
       activeTeamIndex++;
 
-      if (activeTeamIndex < teams.length) {
+      if (activeTeamIndex < activeMatchTeams.length) {
         loadTurnQuestion();
       } else {
-        evaluateStageCompletion();
+        evaluateMatchResult();
       }
     }
   }
 
-  // --- STANDINGS, TIE-BREAKER & ROUND ADVANCEMENT ---
-  function evaluateStageCompletion() {
+  // --- MATCH EVALUATION, TIE-BREAKER & TOURNAMENT PROGRESSION ---
+  function evaluateMatchResult() {
     clearInterval(timerInterval);
     SoundFX.fanfare();
 
-    let targetAdvanceCount = 2;
-    if (!isTieBreaker) {
-      if (currentStage === 'ROUND_1') {
-        targetAdvanceCount = teams.length >= 5 ? 4 : 3;
-      } else if (currentStage === 'SEMI_FINAL') {
-        targetAdvanceCount = 2;
-      } else {
-        targetAdvanceCount = 1;
-      }
-    } else {
-      targetAdvanceCount = tieContext.spotsRemaining;
+    // Determine how many teams qualify from this match
+    const isGroupMatch = (currentStage === 'GROUP_A' || currentStage === 'GROUP_B');
+    let targetQualifiers = isGroupMatch ? 2 : 1;
+    if (isTieBreaker) {
+      targetQualifiers = tieContext.spotsRemaining;
     }
 
-    const ranked = [...teams].sort((a, b) => b.score - a.score);
+    const ranked = [...activeMatchTeams].sort((a, b) => b.score - a.score);
     const standingsEl = document.getElementById('standings-list');
     standingsEl.innerHTML = '';
 
-    const cutoffScore = ranked[targetAdvanceCount - 1].score;
-    const hasBoundaryTie =
-      ranked.length > targetAdvanceCount &&
-      ranked[targetAdvanceCount].score === cutoffScore;
+    const cutoffScore = ranked[targetQualifiers - 1].score;
+    const hasTieAtCutoff =
+      ranked.length > targetQualifiers &&
+      ranked[targetQualifiers].score === cutoffScore;
 
-    if (hasBoundaryTie) {
-      const lockedIn = ranked.filter(t => t.score > cutoffScore);
+    if (hasTieAtCutoff) {
+      const safeTeams = ranked.filter(t => t.score > cutoffScore);
       const tiedTeams = ranked.filter(t => t.score === cutoffScore);
-      const eliminated = ranked.filter(t => t.score < cutoffScore);
-      const spotsLeft = targetAdvanceCount - lockedIn.length;
+      const outTeams = ranked.filter(t => t.score < cutoffScore);
+      const spotsLeft = targetQualifiers - safeTeams.length;
 
       document.getElementById('modal-round-title').textContent = "⚡ Tie Detected!";
       document.getElementById('modal-round-subtitle').textContent =
-        `${tiedTeams.length} teams are tied at ${cutoffScore} pts for ${spotsLeft} remaining spot(s). A Sudden-Death Tie-Breaker round will decide!`;
+        `${tiedTeams.length} teams are tied at ${cutoffScore} pts for ${spotsLeft} spot(s). A Sudden-Death Tie-Breaker will decide!`;
 
-      lockedIn.forEach(t => {
+      safeTeams.forEach(t => {
         standingsEl.innerHTML += `
           <div class="standing-row qualified">
             <span>✅ ${t.name}</span>
@@ -1338,7 +1625,7 @@
           </div>`;
       });
 
-      eliminated.forEach(t => {
+      outTeams.forEach(t => {
         standingsEl.innerHTML += `
           <div class="standing-row eliminated">
             <span>✕ ${t.name}</span>
@@ -1346,11 +1633,17 @@
           </div>`;
       });
 
-      const previouslyLocked = isTieBreaker ? tieContext.lockedQualifiers : [];
+      const prevLocked = isTieBreaker ? tieContext.lockedQualifiers : [];
+      const prevScores = isTieBreaker ? tieContext.baseScores : {};
+      activeMatchTeams.forEach(t => {
+        if (!(t.id in prevScores)) prevScores[t.id] = t.score;
+      });
+
       tieContext = {
-        lockedQualifiers: [...previouslyLocked, ...lockedIn],
+        lockedQualifiers: [...prevLocked, ...safeTeams],
         spotsRemaining: spotsLeft,
-        tiedTeams: tiedTeams
+        tiedTeams: tiedTeams,
+        baseScores: prevScores
       };
 
       const btn = document.getElementById('next-stage-btn');
@@ -1360,86 +1653,174 @@
       return;
     }
 
-    const previouslyLocked = isTieBreaker ? tieContext.lockedQualifiers : [];
-    const stageWinners = [...previouslyLocked, ...ranked.slice(0, targetAdvanceCount)];
-    const stageLosers = ranked.slice(targetAdvanceCount);
+    // No tie at boundary — finalize standings for this match!
+    const prevLocked = isTieBreaker ? tieContext.lockedQualifiers : [];
+    const baseScores = isTieBreaker ? tieContext.baseScores : {};
+    activeMatchTeams.forEach(t => {
+      if (!(t.id in baseScores)) baseScores[t.id] = t.score;
+    });
+
+    const qualifiedTeams = [...prevLocked, ...ranked.slice(0, targetQualifiers)];
+    const eliminatedTeams = ranked.slice(targetQualifiers);
+    eliminatedTeams.forEach(t => { t.eliminated = true; });
 
     isTieBreaker = false;
     tieContext = null;
 
-    if (currentStage === 'ROUND_1') {
-      document.getElementById('modal-round-title').textContent = "Round 1 Complete!";
+    // Update Bracket & Advance to Next Stage
+    if (currentStage === 'GROUP_A') {
+      const fullOrder = [...qualifiedTeams, ...eliminatedTeams];
+      bracketState.groupA.standings = fullOrder.map(t => ({ team: t, score: baseScores[t.id] ?? t.score }));
+      bracketState.groupA.completed = true;
+      renderLiveBracket();
+
+      document.getElementById('modal-round-title').textContent = "Group A Complete!";
       document.getElementById('modal-round-subtitle').textContent =
-        `Top ${stageWinners.length} teams advance to the Semi-Final!`;
+        `${qualifiedTeams[0].name} (Winner) & ${qualifiedTeams[1].name} (Runner-up) qualify for the Semifinals!`;
 
-      stageWinners.forEach((t, idx) => {
+      fullOrder.forEach((t, idx) => {
+        const isQ = idx < 2;
+        const badge = idx === 0 ? 'GROUP A WINNER (Q)' : idx === 1 ? 'GROUP A RUNNER-UP (Q)' : 'ELIMINATED';
         standingsEl.innerHTML += `
-          <div class="standing-row qualified">
+          <div class="standing-row ${isQ ? 'qualified' : 'eliminated'}">
             <span>#${idx + 1} ${t.name}</span>
-            <span>${t.score} pts (SEMI-FINALIST)</span>
-          </div>`;
-      });
-      stageLosers.forEach(t => {
-        standingsEl.innerHTML += `
-          <div class="standing-row eliminated">
-            <span>${t.name}</span>
-            <span>${t.score} pts (ELIMINATED)</span>
+            <span>${baseScores[t.id] ?? t.score} pts • ${badge}</span>
           </div>`;
       });
 
-      teams = stageWinners;
       const btn = document.getElementById('next-stage-btn');
-      btn.textContent = "Proceed to Semi-Final";
-      btn.onclick = () => startNextStage('SEMI_FINAL');
+      btn.textContent = "Start Group B Match";
+      btn.onclick = () => {
+        closeModal('round-modal');
+        beginMatch('GROUP_B', bracketState.groupB.teams);
+      };
 
-    } else if (currentStage === 'SEMI_FINAL') {
-      document.getElementById('modal-round-title').textContent = "Semi-Final Complete!";
+    } else if (currentStage === 'GROUP_B') {
+      const fullOrder = [...qualifiedTeams, ...eliminatedTeams];
+      bracketState.groupB.standings = fullOrder.map(t => ({ team: t, score: baseScores[t.id] ?? t.score }));
+      bracketState.groupB.completed = true;
+
+      // Cross-Group Semifinal Seeding:
+      // Semifinal 1: Group A Winner vs Group B Runner-up
+      // Semifinal 2: Group B Winner vs Group A Runner-up
+      const grpAWinner = bracketState.groupA.standings[0].team;
+      const grpARunner = bracketState.groupA.standings[1].team;
+      const grpBWinner = bracketState.groupB.standings[0].team;
+      const grpBRunner = bracketState.groupB.standings[1].team;
+
+      bracketState.sf1.teams = [grpAWinner, grpBRunner];
+      bracketState.sf2.teams = [grpBWinner, grpARunner];
+      renderLiveBracket();
+
+      document.getElementById('modal-round-title').textContent = "Group Stage Complete!";
       document.getElementById('modal-round-subtitle').textContent =
-        "Top 2 teams advance to the Grand Final!";
+        `Semifinal Lineup Set: ${grpAWinner.name} vs ${grpBRunner.name} (SF1) & ${grpBWinner.name} vs ${grpARunner.name} (SF2)`;
 
-      stageWinners.forEach((t, idx) => {
+      fullOrder.forEach((t, idx) => {
+        const isQ = idx < 2;
+        const badge = idx === 0 ? 'GROUP B WINNER (Q)' : idx === 1 ? 'GROUP B RUNNER-UP (Q)' : 'ELIMINATED';
         standingsEl.innerHTML += `
-          <div class="standing-row qualified">
+          <div class="standing-row ${isQ ? 'qualified' : 'eliminated'}">
             <span>#${idx + 1} ${t.name}</span>
-            <span>${t.score} pts (GRAND FINALIST)</span>
-          </div>`;
-      });
-      stageLosers.forEach(t => {
-        standingsEl.innerHTML += `
-          <div class="standing-row eliminated">
-            <span>${t.name}</span>
-            <span>${t.score} pts (ELIMINATED)</span>
+            <span>${baseScores[t.id] ?? t.score} pts • ${badge}</span>
           </div>`;
       });
 
-      teams = stageWinners;
+      const btn = document.getElementById('next-stage-btn');
+      btn.textContent = "Proceed to Semifinal 1";
+      btn.onclick = () => {
+        closeModal('round-modal');
+        beginMatch('SF1', bracketState.sf1.teams);
+      };
+
+    } else if (currentStage === 'SF1') {
+      const winner = qualifiedTeams[0];
+      const loser = eliminatedTeams[0];
+      bracketState.sf1.winner = winner;
+      bracketState.sf1.loser = loser;
+      bracketState.sf1.scores = baseScores;
+      bracketState.sf1.completed = true;
+      renderLiveBracket();
+
+      document.getElementById('modal-round-title').textContent = "Semifinal 1 Complete!";
+      document.getElementById('modal-round-subtitle').textContent =
+        `${winner.name} advances to the Grand Final!`;
+
+      standingsEl.innerHTML += `
+        <div class="standing-row qualified">
+          <span>✅ ${winner.name}</span>
+          <span>${baseScores[winner.id] ?? winner.score} pts • FINALIST</span>
+        </div>
+        <div class="standing-row eliminated">
+          <span>✕ ${loser.name}</span>
+          <span>${baseScores[loser.id] ?? loser.score} pts • ELIMINATED</span>
+        </div>`;
+
+      const btn = document.getElementById('next-stage-btn');
+      btn.textContent = "Proceed to Semifinal 2";
+      btn.onclick = () => {
+        closeModal('round-modal');
+        beginMatch('SF2', bracketState.sf2.teams);
+      };
+
+    } else if (currentStage === 'SF2') {
+      const winner = qualifiedTeams[0];
+      const loser = eliminatedTeams[0];
+      bracketState.sf2.winner = winner;
+      bracketState.sf2.loser = loser;
+      bracketState.sf2.scores = baseScores;
+      bracketState.sf2.completed = true;
+
+      bracketState.final.teams = [bracketState.sf1.winner, bracketState.sf2.winner];
+      renderLiveBracket();
+
+      document.getElementById('modal-round-title').textContent = "Semifinal 2 Complete!";
+      document.getElementById('modal-round-subtitle').textContent =
+        `Grand Final Set: ${bracketState.sf1.winner.name} vs ${bracketState.sf2.winner.name}!`;
+
+      standingsEl.innerHTML += `
+        <div class="standing-row qualified">
+          <span>✅ ${winner.name}</span>
+          <span>${baseScores[winner.id] ?? winner.score} pts • FINALIST</span>
+        </div>
+        <div class="standing-row eliminated">
+          <span>✕ ${loser.name}</span>
+          <span>${baseScores[loser.id] ?? loser.score} pts • ELIMINATED</span>
+        </div>`;
+
       const btn = document.getElementById('next-stage-btn');
       btn.textContent = "Start Grand Final";
-      btn.onclick = () => startNextStage('FINAL');
+      btn.onclick = () => {
+        closeModal('round-modal');
+        beginMatch('FINAL', bracketState.final.teams);
+      };
 
-    } else {
-      const champion = stageWinners[0];
+    } else if (currentStage === 'FINAL') {
+      const champion = qualifiedTeams[0];
+      const runnerUp = eliminatedTeams[0];
+      bracketState.final.winner = champion;
+      bracketState.final.loser = runnerUp;
+      bracketState.final.scores = baseScores;
+      bracketState.final.completed = true;
+      renderLiveBracket();
       launchConfetti();
-      document.getElementById('modal-round-title').textContent = `🏆 CHAMPION: ${champion.name}!`;
+
+      document.getElementById('modal-round-title').textContent = `🏆 TOURNAMENT CHAMPION: ${champion.name}!`;
       document.getElementById('modal-round-subtitle').textContent =
         `${champion.name} wins the Grand Final Championship!`;
 
       standingsEl.innerHTML += `
         <div class="standing-row qualified">
           <span>🥇 ${champion.name}</span>
-          <span>${champion.score} pts (CHAMPION)</span>
+          <span>${baseScores[champion.id] ?? champion.score} pts • CHAMPION</span>
+        </div>
+        <div class="standing-row">
+          <span>🥈 ${runnerUp.name}</span>
+          <span>${baseScores[runnerUp.id] ?? runnerUp.score} pts • RUNNER-UP</span>
         </div>`;
 
-      stageLosers.forEach(t => {
-        standingsEl.innerHTML += `
-          <div class="standing-row">
-            <span>🥈 ${t.name}</span>
-            <span>${t.score} pts (RUNNER-UP)</span>
-          </div>`;
-      });
-
       const btn = document.getElementById('next-stage-btn');
-      btn.textContent = "Host New Competition";
+      btn.textContent = "Host New Tournament";
       btn.onclick = () => location.reload();
     }
 
@@ -1449,37 +1830,20 @@
   function startTieBreakerRound() {
     closeModal('round-modal');
     isTieBreaker = true;
-    teams = tieContext.tiedTeams.map(t => ({
-      ...t,
-      score: 0
-    }));
-    activeTeamIndex = 0;
-    questionNumberInTurn = 0;
-
-    setupRoundUI();
-    loadTurnQuestion();
-  }
-
-  function startNextStage(nextStageName) {
-    closeModal('round-modal');
-    currentStage = nextStageName;
-    isTieBreaker = false;
-    tieContext = null;
-    activeTeamIndex = 0;
-    questionNumberInTurn = 0;
-
-    teams.forEach(t => {
+    activeMatchTeams = tieContext.tiedTeams.map(t => {
       t.score = 0;
-      t.lifelines = { fifty: true, poll: true, flip: true };
+      return t;
     });
+    activeTeamIndex = 0;
+    questionNumberInTurn = 0;
 
-    setupRoundUI();
+    updateStageHeaderUI();
     loadTurnQuestion();
   }
 
   // --- LIFELINES ---
   function use5050() {
-    teams[activeTeamIndex].lifelines.fifty = false;
+    activeMatchTeams[activeTeamIndex].lifelines.fifty = false;
     document.getElementById('life-5050').disabled = true;
     const correctIdx = currentQuestion.answer;
     const wrongIndices = [0, 1, 2, 3].filter(i => i !== correctIdx).sort(() => Math.random() - 0.5);
@@ -1489,7 +1853,7 @@
   }
 
   function useAudiencePoll() {
-    teams[activeTeamIndex].lifelines.poll = false;
+    activeMatchTeams[activeTeamIndex].lifelines.poll = false;
     document.getElementById('life-poll').disabled = true;
     const correctIdx = currentQuestion.answer;
     const percentages = [0, 0, 0, 0];
@@ -1523,8 +1887,14 @@
 
   function useFlipQuestion() {
     if (getRemainingQuestionCount() === 0) return;
-    teams[activeTeamIndex].lifelines.flip = false;
+    activeMatchTeams[activeTeamIndex].lifelines.flip = false;
     SoundFX.select();
+    const replacement = drawNextCategoryQuestion();
+    if (!replacement) return;
+    if (!isTieBreaker && (currentStage === 'GROUP_A' || currentStage === 'GROUP_B')) {
+      sharedRoundQuestions[questionNumberInTurn] = replacement;
+    }
+    currentQuestion = replacement;
     loadTurnQuestion();
   }
 
