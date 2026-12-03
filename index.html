@@ -307,7 +307,7 @@
       gap: 18px;
     }
 
-    /* Live Tournament Bracket Bar */
+    /* Live Quiz Progression Bar */
     .bracket-panel {
       background: var(--card-bg);
       border: 1px solid #e2e8f0;
@@ -387,7 +387,7 @@
     }
 
     /* Active Match Header & Scoreboard */
-    .tournament-header {
+    .quiz-header {
       background: var(--card-bg);
       border: 1px solid #e2e8f0;
       border-left: 6px solid var(--accent-gold);
@@ -777,17 +777,17 @@
 <canvas id="confetti-canvas"></canvas>
 
 <div class="container">
-  <!-- 1. TOURNAMENT SETUP & MATCHUP BUILDER -->
+  <!-- 1. QUIZ SETUP & MATCHUP BUILDER -->
   <div id="setup-screen">
     <h1>Grand Quiz Competition Studio</h1>
-    <p>Select 4-Team Knockout or 6-Team Cricket Group + Knockout format, name your teams, and choose which teams play together.</p>
+    <p>Choose your Quiz Progression format, customize team names, select which teams play together, and upload your MCQ bank.</p>
 
     <div class="setup-top-row">
       <div class="form-group">
-        <label for="tournament-format">Tournament Format (Number of Teams)</label>
-        <select id="tournament-format" onchange="handleFormatChange()">
-          <option value="4" selected>4 Teams — Knockout (Semifinal 1 &amp; 2 &rarr; Final)</option>
-          <option value="6">6 Teams — Cricket Format (Group A &amp; B &rarr; Semifinals &rarr; Final)</option>
+        <label for="quiz-format">Quiz Progression Format (Number of Teams)</label>
+        <select id="quiz-format" onchange="handleFormatChange()">
+          <option value="6" selected>6 Teams &rarr; Group A &amp; B &rarr; Semi-Final (Top 3) &rarr; Final (Top 2)</option>
+          <option value="4">4 Teams &rarr; Match 1 &amp; 2 &rarr; Semi-Final (Top 3) &rarr; Final (Top 2)</option>
         </select>
       </div>
       <div class="form-group">
@@ -799,7 +799,7 @@
     <div class="section-label">1. Customize Participating Team Names</div>
     <div class="team-inputs" id="team-inputs"></div>
 
-    <div class="section-label">2. Select Which Teams Play Together (Matchups / Groups)</div>
+    <div class="section-label">2. Select Which Teams Play Together (Groups / Pairs)</div>
     <div class="matchup-builder" id="matchup-builder"></div>
     <div class="builder-error" id="builder-error">⚠️ Each team must be assigned to only one slot without duplicates.</div>
 
@@ -813,23 +813,23 @@
 
     <div>
       <button class="btn btn-secondary" onclick="downloadSampleCSV()">Download Sample CSV</button>
-      <button class="btn" id="start-btn" disabled onclick="startTournament()">Start Tournament</button>
+      <button class="btn" id="start-btn" disabled onclick="startQuiz()">Start Quiz Competition</button>
     </div>
   </div>
 
-  <!-- 2. LIVE TOURNAMENT GAME SCREEN -->
+  <!-- 2. LIVE QUIZ GAME SCREEN -->
   <div id="game-screen">
-    <!-- Live Tournament Bracket -->
+    <!-- Live Quiz Progression Panel -->
     <div class="bracket-panel">
       <div class="bracket-header">
-        <div class="bracket-title">🏆 Live Tournament Bracket &amp; Progression</div>
+        <div class="bracket-title">🏆 Live Quiz Progression &amp; Standings</div>
         <div id="format-badge" style="font-size:0.85rem; font-weight:700; color:var(--text-muted);"></div>
       </div>
       <div class="bracket-grid" id="bracket-grid"></div>
     </div>
 
     <!-- Active Round Scoreboard -->
-    <div class="tournament-header">
+    <div class="quiz-header">
       <div class="round-badge" id="round-title">Round 1</div>
       <div class="scoreboard" id="scoreboard"></div>
     </div>
@@ -871,7 +871,7 @@
 <!-- Round Summary / Tie-Breaker / Final Modal -->
 <div class="modal-overlay" id="round-modal">
   <div class="modal-box">
-    <h2 id="modal-round-title" style="color: var(--primary); margin-bottom: 8px;">Match Complete</h2>
+    <h2 id="modal-round-title" style="color: var(--primary); margin-bottom: 8px;">Round Complete</h2>
     <p id="modal-round-subtitle" style="color: var(--text-muted); margin-bottom: 12px;"></p>
     <div class="standings-list" id="standings-list"></div>
     <button class="btn" id="next-stage-btn">Proceed</button>
@@ -883,21 +883,17 @@
   let categoryOrder = [];
   let categoryPointer = 0;
 
-  let tournamentMode = 4; // 4 or 6
-  let allTeams = [];      // Master list of team objects { id, name, score, lifelines, status }
-  let activeMatchTeams = []; // Teams currently playing in the active match/group
-  let currentStage = '';  // 'SF1', 'SF2', 'FINAL' (for 4-team) | 'GROUP_A', 'GROUP_B', 'SF1', 'SF2', 'FINAL' (for 6-team)
+  let quizMode = 6; // 6 or 4
+  let allTeams = [];
+  let activeMatchTeams = [];
+  let currentStage = ''; // 'GROUP_A', 'GROUP_B', 'MATCH_1', 'MATCH_2', 'SEMI_FINAL', 'FINAL'
 
-  // Shared question set for Group Stage (so all 3 teams in a group attempt the exact same questions)
-  let sharedRoundQuestions = [];
-
-  // Bracket State Tracker
-  let bracketState = {
-    groupA: { teams: [], standings: null, completed: false },
-    groupB: { teams: [], standings: null, completed: false },
-    sf1: { teams: [], winner: null, loser: null, scores: {}, completed: false },
-    sf2: { teams: [], winner: null, loser: null, scores: {}, completed: false },
-    final: { teams: [], winner: null, loser: null, scores: {}, completed: false }
+  // Quiz Progression Tracker
+  let progressionState = {
+    groupA: { title: 'Group A (Round 1)', teams: [], standings: null, completed: false },
+    groupB: { title: 'Group B (Round 1)', teams: [], standings: null, completed: false },
+    semiFinal: { title: 'Semi-Final (Top 3)', teams: [], standings: null, completed: false },
+    final: { title: 'Grand Final (Top 2)', teams: [], winner: null, runnerUp: null, scores: {}, completed: false }
   };
 
   let isTieBreaker = false;
@@ -1026,7 +1022,7 @@
 
   // --- SETUP SCREEN: TEAM NAMES & USER-CONTROLLED MATCHUP BUILDER ---
   function handleFormatChange() {
-    tournamentMode = parseInt(document.getElementById('tournament-format').value);
+    quizMode = parseInt(document.getElementById('quiz-format').value);
     renderTeamInputs();
     renderMatchupBuilder();
   }
@@ -1034,7 +1030,7 @@
   function renderTeamInputs() {
     const container = document.getElementById('team-inputs');
     container.innerHTML = '';
-    for (let i = 0; i < tournamentMode; i++) {
+    for (let i = 0; i < quizMode; i++) {
       container.innerHTML += `
         <input type="text" id="team-name-${i}" value="Team ${i + 1}" placeholder="Team ${i + 1} Name" oninput="updateMatchupDropdownLabels()" />
       `;
@@ -1043,7 +1039,7 @@
 
   function getTeamNamesFromInputs() {
     const names = [];
-    for (let i = 0; i < tournamentMode; i++) {
+    for (let i = 0; i < quizMode; i++) {
       const val = document.getElementById(`team-name-${i}`).value.trim();
       names.push(val || `Team ${i + 1}`);
     }
@@ -1058,34 +1054,34 @@
       `<option value="${idx}" ${idx === selectedIdx ? 'selected' : ''}>${n}</option>`
     ).join('');
 
-    if (tournamentMode === 4) {
+    if (quizMode === 6) {
       builder.innerHTML = `
         <div class="builder-box">
-          <h4>Round 1 — Semifinal 1</h4>
+          <h4>Round 1 — Group A (3 Teams)</h4>
           <select id="slot-0" onchange="validateMatchups()">${makeOptions(0)}</select>
-          <div style="text-align:center; font-weight:800; color:var(--accent-gold); margin:4px 0;">VS</div>
           <select id="slot-1" onchange="validateMatchups()">${makeOptions(1)}</select>
+          <select id="slot-2" onchange="validateMatchups()">${makeOptions(2)}</select>
         </div>
         <div class="builder-box">
-          <h4>Round 2 — Semifinal 2</h4>
-          <select id="slot-2" onchange="validateMatchups()">${makeOptions(2)}</select>
-          <div style="text-align:center; font-weight:800; color:var(--accent-gold); margin:4px 0;">VS</div>
+          <h4>Round 1 — Group B (3 Teams)</h4>
           <select id="slot-3" onchange="validateMatchups()">${makeOptions(3)}</select>
+          <select id="slot-4" onchange="validateMatchups()">${makeOptions(4)}</select>
+          <select id="slot-5" onchange="validateMatchups()">${makeOptions(5)}</select>
         </div>
       `;
     } else {
       builder.innerHTML = `
         <div class="builder-box">
-          <h4>Group A (Top 2 Qualify)</h4>
+          <h4>Round 1 — Match 1 (2 Teams)</h4>
           <select id="slot-0" onchange="validateMatchups()">${makeOptions(0)}</select>
+          <div style="text-align:center; font-weight:800; color:var(--accent-gold); margin:4px 0;">VS</div>
           <select id="slot-1" onchange="validateMatchups()">${makeOptions(1)}</select>
-          <select id="slot-2" onchange="validateMatchups()">${makeOptions(2)}</select>
         </div>
         <div class="builder-box">
-          <h4>Group B (Top 2 Qualify)</h4>
+          <h4>Round 1 — Match 2 (2 Teams)</h4>
+          <select id="slot-2" onchange="validateMatchups()">${makeOptions(2)}</select>
+          <div style="text-align:center; font-weight:800; color:var(--accent-gold); margin:4px 0;">VS</div>
           <select id="slot-3" onchange="validateMatchups()">${makeOptions(3)}</select>
-          <select id="slot-4" onchange="validateMatchups()">${makeOptions(4)}</select>
-          <select id="slot-5" onchange="validateMatchups()">${makeOptions(5)}</select>
         </div>
       `;
     }
@@ -1094,7 +1090,7 @@
 
   function updateMatchupDropdownLabels() {
     const names = getTeamNamesFromInputs();
-    for (let s = 0; s < tournamentMode; s++) {
+    for (let s = 0; s < quizMode; s++) {
       const sel = document.getElementById(`slot-${s}`);
       if (!sel) continue;
       Array.from(sel.options).forEach((opt, idx) => {
@@ -1105,18 +1101,17 @@
 
   function validateMatchups() {
     const chosen = [];
-    for (let s = 0; s < tournamentMode; s++) {
+    for (let s = 0; s < quizMode; s++) {
       const sel = document.getElementById(`slot-${s}`);
       if (sel) chosen.push(parseInt(sel.value));
     }
-    const hasDuplicates = new Set(chosen).size !== tournamentMode;
+    const hasDuplicates = new Set(chosen).size !== quizMode;
     document.getElementById('builder-error').style.display = hasDuplicates ? 'block' : 'none';
     const hasQuestions = getRemainingQuestionCount() >= 4;
     document.getElementById('start-btn').disabled = hasDuplicates || !hasQuestions;
     return !hasDuplicates;
   }
 
-  // Initialize Setup Screen
   renderTeamInputs();
   renderMatchupBuilder();
 
@@ -1226,6 +1221,7 @@
     return Object.values(categoryPools).reduce((sum, arr) => sum + arr.length, 0);
   }
 
+  // Draws a unique random question from the next category in rotation
   function drawNextCategoryQuestion() {
     if (getRemainingQuestionCount() === 0) {
       alert("All uploaded questions have been used!");
@@ -1245,8 +1241,8 @@
     return null;
   }
 
-  // --- TOURNAMENT INITIALIZATION ---
-  function startTournament() {
+  // --- QUIZ INITIALIZATION ---
+  function startQuiz() {
     if (!validateMatchups()) return;
     ensureAudio();
 
@@ -1264,36 +1260,50 @@
       eliminated: false
     }));
 
-    // Read user-assigned slots from Matchup Builder
     const slotTeams = [];
-    for (let s = 0; s < tournamentMode; s++) {
+    for (let s = 0; s < quizMode; s++) {
       const teamIdx = parseInt(document.getElementById(`slot-${s}`).value);
       slotTeams.push(allTeams[teamIdx]);
     }
 
-    // Reset Bracket State
-    bracketState = {
-      groupA: { teams: [], standings: null, completed: false },
-      groupB: { teams: [], standings: null, completed: false },
-      sf1: { teams: [], winner: null, loser: null, scores: {}, completed: false },
-      sf2: { teams: [], winner: null, loser: null, scores: {}, completed: false },
-      final: { teams: [], winner: null, loser: null, scores: {}, completed: false }
+    progressionState = {
+      groupA: {
+        title: quizMode === 6 ? 'Round 1 — Group A' : 'Round 1 — Match 1',
+        teams: quizMode === 6 ? [slotTeams[0], slotTeams[1], slotTeams[2]] : [slotTeams[0], slotTeams[1]],
+        standings: null,
+        completed: false
+      },
+      groupB: {
+        title: quizMode === 6 ? 'Round 1 — Group B' : 'Round 1 — Match 2',
+        teams: quizMode === 6 ? [slotTeams[3], slotTeams[4], slotTeams[5]] : [slotTeams[2], slotTeams[3]],
+        standings: null,
+        completed: false
+      },
+      semiFinal: {
+        title: 'Round 2 — Semi-Final (3 Teams)',
+        teams: [],
+        standings: null,
+        completed: false
+      },
+      final: {
+        title: 'Round 3 — Grand Final (2 Teams)',
+        teams: [],
+        winner: null,
+        runnerUp: null,
+        scores: {},
+        completed: false
+      }
     };
 
     document.getElementById('setup-screen').style.display = 'none';
     document.getElementById('game-screen').style.display = 'flex';
 
-    if (tournamentMode === 4) {
-      document.getElementById('format-badge').textContent = '4-Team Knockout Format';
-      bracketState.sf1.teams = [slotTeams[0], slotTeams[1]];
-      bracketState.sf2.teams = [slotTeams[2], slotTeams[3]];
-      beginMatch('SF1', bracketState.sf1.teams);
-    } else {
-      document.getElementById('format-badge').textContent = '6-Team Cricket Group + Knockout Format';
-      bracketState.groupA.teams = [slotTeams[0], slotTeams[1], slotTeams[2]];
-      bracketState.groupB.teams = [slotTeams[3], slotTeams[4], slotTeams[5]];
-      beginMatch('GROUP_A', bracketState.groupA.teams);
-    }
+    document.getElementById('format-badge').textContent =
+      quizMode === 6
+        ? '6 Teams → Semi-Final (Top 3) → Final (Top 2)'
+        : '4 Teams → Semi-Final (Top 3) → Final (Top 2)';
+
+    beginMatch('GROUP_A', progressionState.groupA.teams);
   }
 
   function beginMatch(stageKey, participatingTeams) {
@@ -1303,24 +1313,14 @@
     activeTeamIndex = 0;
     questionNumberInTurn = 0;
 
-    // Reset round scores & lifelines for participating teams
     activeMatchTeams = participatingTeams.map(t => {
       t.score = 0;
       t.lifelines = { fifty: true, poll: true, flip: true };
       return t;
     });
 
-    // Requirement 2: In Group Stage, all 3 teams in a group attempt the SAME quiz questions
-    sharedRoundQuestions = [];
-    if (stageKey === 'GROUP_A' || stageKey === 'GROUP_B') {
-      for (let q = 0; q < questionsPerTurn; q++) {
-        const drawn = drawNextCategoryQuestion();
-        if (drawn) sharedRoundQuestions.push(drawn);
-      }
-    }
-
     updateStageHeaderUI();
-    renderLiveBracket();
+    renderLiveProgression();
     loadTurnQuestion();
   }
 
@@ -1334,49 +1334,37 @@
 
     badge.className = 'round-badge';
     const titles = {
-      GROUP_A: 'Round 1 — Group A Match (Same Questions)',
-      GROUP_B: 'Round 1 — Group B Match (Same Questions)',
-      SF1: tournamentMode === 4 ? 'Round 1 — Semifinal 1' : 'Round 2 — Semifinal 1 (Grp A #1 vs Grp B #2)',
-      SF2: tournamentMode === 4 ? 'Round 2 — Semifinal 2' : 'Round 2 — Semifinal 2 (Grp B #1 vs Grp A #2)',
-      FINAL: tournamentMode === 4 ? 'Final Round — Championship Match' : 'Round 3 — Grand Final'
+      GROUP_A: quizMode === 6 ? 'Round 1 — Group A' : 'Round 1 — Match 1',
+      GROUP_B: quizMode === 6 ? 'Round 1 — Group B' : 'Round 1 — Match 2',
+      SEMI_FINAL: 'Round 2 — Semi-Final (3 Teams → Top 2)',
+      FINAL: 'Round 3 — Grand Final (2 Teams → Champion)'
     };
-    badge.textContent = titles[currentStage] || 'Quiz Match';
+    badge.textContent = titles[currentStage] || 'Quiz Round';
   }
 
-  // --- LIVE BRACKET RENDERER ---
-  function renderLiveBracket() {
+  // --- LIVE QUIZ PROGRESSION RENDERER ---
+  function renderLiveProgression() {
     const grid = document.getElementById('bracket-grid');
     let html = '';
 
-    if (tournamentMode === 6) {
-      // Group A Card
-      html += renderGroupBracketCard('Group A', bracketState.groupA, currentStage === 'GROUP_A');
-      // Group B Card
-      html += renderGroupBracketCard('Group B', bracketState.groupB, currentStage === 'GROUP_B');
-    }
-
-    // Semifinal 1 Card
-    html += renderKnockoutBracketCard('Semifinal 1', bracketState.sf1, currentStage === 'SF1');
-    // Semifinal 2 Card
-    html += renderKnockoutBracketCard('Semifinal 2', bracketState.sf2, currentStage === 'SF2');
-    // Grand Final Card
-    html += renderKnockoutBracketCard('Grand Final', bracketState.final, currentStage === 'FINAL');
+    html += renderGroupCard(progressionState.groupA, currentStage === 'GROUP_A');
+    html += renderGroupCard(progressionState.groupB, currentStage === 'GROUP_B');
+    html += renderSemiFinalCard(progressionState.semiFinal, currentStage === 'SEMI_FINAL');
+    html += renderFinalCard(progressionState.final, currentStage === 'FINAL');
 
     grid.innerHTML = html;
   }
 
-  function renderGroupBracketCard(title, groupObj, isActive) {
+  function renderGroupCard(groupObj, isActive) {
     const statusClass = isActive ? 'active-match' : (groupObj.completed ? 'completed-match' : '');
     let rowsHtml = '';
 
     if (groupObj.completed && groupObj.standings) {
-      groupObj.standings.forEach((entry, idx) => {
-        const isQual = idx < 2;
-        const tag = idx === 0 ? 'Winner (Q)' : idx === 1 ? 'Runner-up (Q)' : 'Eliminated';
+      groupObj.standings.forEach(entry => {
         rowsHtml += `
-          <div class="bracket-row ${isQual ? 'winner-tag' : 'elim-tag'}">
+          <div class="bracket-row ${entry.qualified ? 'winner-tag' : 'elim-tag'}">
             <span>${entry.team.name}</span>
-            <span>${entry.score} pts • ${tag}</span>
+            <span>${entry.score} pts • ${entry.label}</span>
           </div>
         `;
       });
@@ -1393,29 +1381,35 @@
 
     return `
       <div class="bracket-card ${statusClass}">
-        <div class="bracket-card-title">${title} ${isActive ? '• LIVE' : ''}</div>
+        <div class="bracket-card-title">${groupObj.title} ${isActive ? '• LIVE' : ''}</div>
         ${rowsHtml}
       </div>
     `;
   }
 
-  function renderKnockoutBracketCard(title, matchObj, isActive) {
-    const statusClass = isActive ? 'active-match' : (matchObj.completed ? 'completed-match' : '');
+  function renderSemiFinalCard(sfObj, isActive) {
+    const statusClass = isActive ? 'active-match' : (sfObj.completed ? 'completed-match' : '');
     let rowsHtml = '';
 
-    if (matchObj.teams.length === 0) {
-      rowsHtml = `<div class="bracket-row" style="color:var(--text-muted);"><span>TBD</span><span>Awaiting Qualifiers</span></div>`;
-    } else {
-      matchObj.teams.forEach(t => {
-        const isWinner = matchObj.completed && matchObj.winner && matchObj.winner.id === t.id;
-        const isLoser = matchObj.completed && matchObj.loser && matchObj.loser.id === t.id;
-        const scoreVal = matchObj.completed ? (matchObj.scores[t.id] ?? 0) : (isActive ? t.score : '-');
-        const label = isWinner ? (title === 'Grand Final' ? '🏆 CHAMPION' : 'Qualified') : (isLoser ? 'Eliminated' : '');
-
+    if (sfObj.teams.length === 0) {
+      rowsHtml = `<div class="bracket-row" style="color:var(--text-muted);"><span>3 Semi-Finalists</span><span>Awaiting Round 1</span></div>`;
+    } else if (sfObj.completed && sfObj.standings) {
+      sfObj.standings.forEach((entry, idx) => {
+        const isQual = idx < 2;
+        const label = idx === 0 ? 'Finalist #1' : idx === 1 ? 'Finalist #2' : 'Eliminated';
         rowsHtml += `
-          <div class="bracket-row ${isWinner ? 'winner-tag' : (isLoser ? 'elim-tag' : '')}">
+          <div class="bracket-row ${isQual ? 'winner-tag' : 'elim-tag'}">
+            <span>${entry.team.name}</span>
+            <span>${entry.score} pts • ${label}</span>
+          </div>
+        `;
+      });
+    } else {
+      sfObj.teams.forEach(t => {
+        rowsHtml += `
+          <div class="bracket-row">
             <span>${t.name}</span>
-            <span>${scoreVal !== '-' ? scoreVal + ' pts' : 'TBD'} ${label ? '• ' + label : ''}</span>
+            <span>${isActive ? t.score + ' pts' : 'Qualified'}</span>
           </div>
         `;
       });
@@ -1423,7 +1417,37 @@
 
     return `
       <div class="bracket-card ${statusClass}">
-        <div class="bracket-card-title">${title} ${isActive ? '• LIVE' : ''}</div>
+        <div class="bracket-card-title">${sfObj.title} ${isActive ? '• LIVE' : ''}</div>
+        ${rowsHtml}
+      </div>
+    `;
+  }
+
+  function renderFinalCard(finalObj, isActive) {
+    const statusClass = isActive ? 'active-match' : (finalObj.completed ? 'completed-match' : '');
+    let rowsHtml = '';
+
+    if (finalObj.teams.length === 0) {
+      rowsHtml = `<div class="bracket-row" style="color:var(--text-muted);"><span>2 Finalists</span><span>Awaiting Semi-Final</span></div>`;
+    } else {
+      finalObj.teams.forEach(t => {
+        const isWinner = finalObj.completed && finalObj.winner && finalObj.winner.id === t.id;
+        const isLoser = finalObj.completed && finalObj.runnerUp && finalObj.runnerUp.id === t.id;
+        const scoreVal = finalObj.completed ? (finalObj.scores[t.id] ?? 0) : (isActive ? t.score : '-');
+        const label = isWinner ? '🏆 CHAMPION' : (isLoser ? 'Runner-up' : 'Finalist');
+
+        rowsHtml += `
+          <div class="bracket-row ${isWinner ? 'winner-tag' : ''}">
+            <span>${t.name}</span>
+            <span>${scoreVal !== '-' ? scoreVal + ' pts • ' : ''}${label}</span>
+          </div>
+        `;
+      });
+    }
+
+    return `
+      <div class="bracket-card ${statusClass}">
+        <div class="bracket-card-title">${finalObj.title} ${isActive ? '• LIVE' : ''}</div>
         ${rowsHtml}
       </div>
     `;
@@ -1437,18 +1461,12 @@
         <div class="t-score">${t.score} pts</div>
       </div>
     `).join('');
-    renderLiveBracket();
+    renderLiveProgression();
   }
 
-  // --- QUESTION LOADING & TURN LOGIC ---
+  // --- QUESTION LOADING & TURN LOGIC (EVERY TEAM GETS UNIQUE RANDOM QUESTIONS) ---
   function loadTurnQuestion() {
-    // In Group A or Group B, every team in the group receives the exact same question sequence
-    if (!isTieBreaker && (currentStage === 'GROUP_A' || currentStage === 'GROUP_B')) {
-      currentQuestion = sharedRoundQuestions[questionNumberInTurn];
-    } else {
-      currentQuestion = drawNextCategoryQuestion();
-    }
-
+    currentQuestion = drawNextCategoryQuestion();
     if (!currentQuestion) return;
 
     isLocked = false;
@@ -1578,14 +1596,24 @@
     }
   }
 
-  // --- MATCH EVALUATION, TIE-BREAKER & TOURNAMENT PROGRESSION ---
+  // --- ROUND EVALUATION & PROGRESSION (3 TEAMS TO SEMI-FINAL, 2 TO FINAL) ---
   function evaluateMatchResult() {
     clearInterval(timerInterval);
     SoundFX.fanfare();
 
-    // Determine how many teams qualify from this match
-    const isGroupMatch = (currentStage === 'GROUP_A' || currentStage === 'GROUP_B');
-    let targetQualifiers = isGroupMatch ? 2 : 1;
+    // Determine how many teams advance from the current stage
+    // Group A & Group B: Top 1 advances automatically, 2nd place enters Wildcard pool for the 3rd Semi-Final spot
+    // Semi-Final (3 teams): Top 2 advance to Final
+    // Final (2 teams): Top 1 is Champion
+    let targetQualifiers = 1;
+    if (currentStage === 'GROUP_A' || currentStage === 'GROUP_B') {
+      targetQualifiers = 2; // Rank #1 (Direct Semi-Finalist) & Rank #2 (Wildcard Contender)
+    } else if (currentStage === 'SEMI_FINAL') {
+      targetQualifiers = 2; // Top 2 of 3 advance to Grand Final
+    } else if (currentStage === 'FINAL') {
+      targetQualifiers = 1; // Champion
+    }
+
     if (isTieBreaker) {
       targetQualifiers = tieContext.spotsRemaining;
     }
@@ -1594,16 +1622,19 @@
     const standingsEl = document.getElementById('standings-list');
     standingsEl.innerHTML = '';
 
-    const cutoffScore = ranked[targetQualifiers - 1].score;
-    const hasTieAtCutoff =
-      ranked.length > targetQualifiers &&
-      ranked[targetQualifiers].score === cutoffScore;
+    // Check for tie at qualification boundary (or between #1 and #2 in Group stage since #1 gets direct entry)
+    const isGroupStage = (currentStage === 'GROUP_A' || currentStage === 'GROUP_B');
+    const tieAtBoundary = ranked.length > targetQualifiers && ranked[targetQualifiers].score === ranked[targetQualifiers - 1].score;
+    const tieForGroupFirst = isGroupStage && !isTieBreaker && ranked.length >= 2 && ranked[0].score === ranked[1].score;
 
-    if (hasTieAtCutoff) {
+    if (tieAtBoundary || tieForGroupFirst) {
+      const effectiveTarget = tieForGroupFirst ? 1 : targetQualifiers;
+      const cutoffScore = ranked[effectiveTarget - 1].score;
+
       const safeTeams = ranked.filter(t => t.score > cutoffScore);
       const tiedTeams = ranked.filter(t => t.score === cutoffScore);
       const outTeams = ranked.filter(t => t.score < cutoffScore);
-      const spotsLeft = targetQualifiers - safeTeams.length;
+      const spotsLeft = effectiveTarget - safeTeams.length;
 
       document.getElementById('modal-round-title').textContent = "⚡ Tie Detected!";
       document.getElementById('modal-round-subtitle').textContent =
@@ -1613,7 +1644,7 @@
         standingsEl.innerHTML += `
           <div class="standing-row qualified">
             <span>✅ ${t.name}</span>
-            <span>${t.score} pts (SAFE / QUALIFIED)</span>
+            <span>${t.score} pts (SAFE)</span>
           </div>`;
       });
 
@@ -1629,7 +1660,7 @@
         standingsEl.innerHTML += `
           <div class="standing-row eliminated">
             <span>✕ ${t.name}</span>
-            <span>${t.score} pts (ELIMINATED)</span>
+            <span>${t.score} pts</span>
           </div>`;
       });
 
@@ -1643,7 +1674,8 @@
         lockedQualifiers: [...prevLocked, ...safeTeams],
         spotsRemaining: spotsLeft,
         tiedTeams: tiedTeams,
-        baseScores: prevScores
+        baseScores: prevScores,
+        allOriginalTeams: isTieBreaker ? tieContext.allOriginalTeams : [...activeMatchTeams]
       };
 
       const btn = document.getElementById('next-stage-btn');
@@ -1653,159 +1685,238 @@
       return;
     }
 
-    // No tie at boundary — finalize standings for this match!
-    const prevLocked = isTieBreaker ? tieContext.lockedQualifiers : [];
+    // Finalize ordering after any tie-breaker
     const baseScores = isTieBreaker ? tieContext.baseScores : {};
     activeMatchTeams.forEach(t => {
       if (!(t.id in baseScores)) baseScores[t.id] = t.score;
     });
 
-    const qualifiedTeams = [...prevLocked, ...ranked.slice(0, targetQualifiers)];
-    const eliminatedTeams = ranked.slice(targetQualifiers);
-    eliminatedTeams.forEach(t => { t.eliminated = true; });
+    let orderedTeams = [];
+    if (isTieBreaker) {
+      const prevLocked = tieContext.lockedQualifiers;
+      const winnersFromTie = ranked.slice(0, tieContext.spotsRemaining);
+      const losersFromTie = ranked.slice(tieContext.spotsRemaining);
+      const alreadyOut = tieContext.allOriginalTeams.filter(
+        t => !prevLocked.some(p => p.id === t.id) && !ranked.some(r => r.id === t.id)
+      );
+      orderedTeams = [...prevLocked, ...winnersFromTie, ...losersFromTie, ...alreadyOut];
+    } else {
+      orderedTeams = ranked;
+    }
 
     isTieBreaker = false;
     tieContext = null;
 
-    // Update Bracket & Advance to Next Stage
     if (currentStage === 'GROUP_A') {
-      const fullOrder = [...qualifiedTeams, ...eliminatedTeams];
-      bracketState.groupA.standings = fullOrder.map(t => ({ team: t, score: baseScores[t.id] ?? t.score }));
-      bracketState.groupA.completed = true;
-      renderLiveBracket();
+      progressionState.groupA.standings = orderedTeams.map((t, idx) => ({
+        team: t,
+        score: baseScores[t.id] ?? t.score,
+        qualified: idx === 0,
+        label: idx === 0 ? 'Semi-Finalist (Q)' : (idx === 1 ? '2nd Place (Wildcard Pool)' : 'Eliminated')
+      }));
+      progressionState.groupA.completed = true;
+      renderLiveProgression();
 
-      document.getElementById('modal-round-title').textContent = "Group A Complete!";
+      document.getElementById('modal-round-title').textContent =
+        quizMode === 6 ? "Group A Complete!" : "Match 1 Complete!";
       document.getElementById('modal-round-subtitle').textContent =
-        `${qualifiedTeams[0].name} (Winner) & ${qualifiedTeams[1].name} (Runner-up) qualify for the Semifinals!`;
+        `${orderedTeams[0].name} advances directly to the Semi-Final! ${orderedTeams[1].name} enters the 2nd-place comparison for the 3rd Semi-Final spot.`;
 
-      fullOrder.forEach((t, idx) => {
-        const isQ = idx < 2;
-        const badge = idx === 0 ? 'GROUP A WINNER (Q)' : idx === 1 ? 'GROUP A RUNNER-UP (Q)' : 'ELIMINATED';
+      progressionState.groupA.standings.forEach((entry, idx) => {
+        const cls = idx === 0 ? 'qualified' : (idx === 1 ? 'tied' : 'eliminated');
         standingsEl.innerHTML += `
-          <div class="standing-row ${isQ ? 'qualified' : 'eliminated'}">
-            <span>#${idx + 1} ${t.name}</span>
-            <span>${baseScores[t.id] ?? t.score} pts • ${badge}</span>
+          <div class="standing-row ${cls}">
+            <span>#${idx + 1} ${entry.team.name}</span>
+            <span>${entry.score} pts • ${entry.label}</span>
           </div>`;
       });
 
       const btn = document.getElementById('next-stage-btn');
-      btn.textContent = "Start Group B Match";
+      btn.textContent = quizMode === 6 ? "Start Group B" : "Start Match 2";
       btn.onclick = () => {
         closeModal('round-modal');
-        beginMatch('GROUP_B', bracketState.groupB.teams);
+        beginMatch('GROUP_B', progressionState.groupB.teams);
       };
 
     } else if (currentStage === 'GROUP_B') {
-      const fullOrder = [...qualifiedTeams, ...eliminatedTeams];
-      bracketState.groupB.standings = fullOrder.map(t => ({ team: t, score: baseScores[t.id] ?? t.score }));
-      bracketState.groupB.completed = true;
+      progressionState.groupB.standings = orderedTeams.map((t, idx) => ({
+        team: t,
+        score: baseScores[t.id] ?? t.score,
+        qualified: idx === 0,
+        label: idx === 0 ? 'Semi-Finalist (Q)' : (idx === 1 ? '2nd Place (Wildcard Pool)' : 'Eliminated')
+      }));
+      progressionState.groupB.completed = true;
 
-      // Cross-Group Semifinal Seeding:
-      // Semifinal 1: Group A Winner vs Group B Runner-up
-      // Semifinal 2: Group B Winner vs Group A Runner-up
-      const grpAWinner = bracketState.groupA.standings[0].team;
-      const grpARunner = bracketState.groupA.standings[1].team;
-      const grpBWinner = bracketState.groupB.standings[0].team;
-      const grpBRunner = bracketState.groupB.standings[1].team;
+      // Determine the 3 Semi-Finalists:
+      // 1. Group A / Match 1 Winner
+      // 2. Group B / Match 2 Winner
+      // 3. Highest-scoring 2nd-place team between Group A and Group B
+      const grpAWinner = progressionState.groupA.standings[0];
+      const grpARunner = progressionState.groupA.standings[1];
+      const grpBWinner = progressionState.groupB.standings[0];
+      const grpBRunner = progressionState.groupB.standings[1];
 
-      bracketState.sf1.teams = [grpAWinner, grpBRunner];
-      bracketState.sf2.teams = [grpBWinner, grpARunner];
-      renderLiveBracket();
+      if (grpARunner.score === grpBRunner.score) {
+        // Sudden-death tie-breaker between the two 2nd-place teams for the 3rd Semi-Final spot!
+        renderLiveProgression();
+        document.getElementById('modal-round-title').textContent = "⚡ Wildcard Tie for 3rd Semi-Final Spot!";
+        document.getElementById('modal-round-subtitle').textContent =
+          `${grpARunner.team.name} and ${grpBRunner.team.name} both finished 2nd with ${grpARunner.score} pts. A Sudden-Death Tie-Breaker decides the 3rd Semi-Finalist!`;
 
-      document.getElementById('modal-round-title').textContent = "Group Stage Complete!";
-      document.getElementById('modal-round-subtitle').textContent =
-        `Semifinal Lineup Set: ${grpAWinner.name} vs ${grpBRunner.name} (SF1) & ${grpBWinner.name} vs ${grpARunner.name} (SF2)`;
-
-      fullOrder.forEach((t, idx) => {
-        const isQ = idx < 2;
-        const badge = idx === 0 ? 'GROUP B WINNER (Q)' : idx === 1 ? 'GROUP B RUNNER-UP (Q)' : 'ELIMINATED';
         standingsEl.innerHTML += `
-          <div class="standing-row ${isQ ? 'qualified' : 'eliminated'}">
-            <span>#${idx + 1} ${t.name}</span>
-            <span>${baseScores[t.id] ?? t.score} pts • ${badge}</span>
+          <div class="standing-row qualified"><span>✅ ${grpAWinner.team.name}</span><span>Semi-Finalist #1</span></div>
+          <div class="standing-row qualified"><span>✅ ${grpBWinner.team.name}</span><span>Semi-Finalist #2</span></div>
+          <div class="standing-row tied"><span>⚡ ${grpARunner.team.name} vs ${grpBRunner.team.name}</span><span>Tie-Breaker for Spot #3</span></div>
+        `;
+
+        tieContext = {
+          lockedQualifiers: [grpAWinner.team, grpBWinner.team],
+          spotsRemaining: 1,
+          tiedTeams: [grpARunner.team, grpBRunner.team],
+          baseScores: {},
+          allOriginalTeams: [grpAWinner.team, grpBWinner.team, grpARunner.team, grpBRunner.team],
+          isWildcardTie: true
+        };
+
+        const btn = document.getElementById('next-stage-btn');
+        btn.textContent = "Start Wildcard Tie-Breaker";
+        btn.onclick = () => {
+          currentStage = 'WILDCARD_TIE';
+          startTieBreakerRound();
+        };
+        document.getElementById('round-modal').style.display = 'flex';
+        return;
+      }
+
+      const wildcardWinner = grpARunner.score > grpBRunner.score ? grpARunner : grpBRunner;
+      const wildcardLoser = grpARunner.score > grpBRunner.score ? grpBRunner : grpARunner;
+
+      // Update progression labels
+      wildcardWinner.qualified = true;
+      wildcardWinner.label = 'Semi-Finalist #3 (Wildcard Q)';
+      wildcardLoser.qualified = false;
+      wildcardLoser.label = 'Eliminated';
+
+      progressionState.semiFinal.teams = [grpAWinner.team, grpBWinner.team, wildcardWinner.team];
+      renderLiveProgression();
+
+      document.getElementById('modal-round-title').textContent = "Round 1 Complete — 3 Semi-Finalists Set!";
+      document.getElementById('modal-round-subtitle').textContent =
+        `${grpAWinner.team.name}, ${grpBWinner.team.name}, and ${wildcardWinner.team.name} advance to the Semi-Final Round!`;
+
+      progressionState.semiFinal.teams.forEach((t, idx) => {
+        standingsEl.innerHTML += `
+          <div class="standing-row qualified">
+            <span>✅ Semi-Finalist #${idx + 1}: ${t.name}</span>
+            <span>QUALIFIED</span>
           </div>`;
       });
-
-      const btn = document.getElementById('next-stage-btn');
-      btn.textContent = "Proceed to Semifinal 1";
-      btn.onclick = () => {
-        closeModal('round-modal');
-        beginMatch('SF1', bracketState.sf1.teams);
-      };
-
-    } else if (currentStage === 'SF1') {
-      const winner = qualifiedTeams[0];
-      const loser = eliminatedTeams[0];
-      bracketState.sf1.winner = winner;
-      bracketState.sf1.loser = loser;
-      bracketState.sf1.scores = baseScores;
-      bracketState.sf1.completed = true;
-      renderLiveBracket();
-
-      document.getElementById('modal-round-title').textContent = "Semifinal 1 Complete!";
-      document.getElementById('modal-round-subtitle').textContent =
-        `${winner.name} advances to the Grand Final!`;
-
       standingsEl.innerHTML += `
-        <div class="standing-row qualified">
-          <span>✅ ${winner.name}</span>
-          <span>${baseScores[winner.id] ?? winner.score} pts • FINALIST</span>
-        </div>
         <div class="standing-row eliminated">
-          <span>✕ ${loser.name}</span>
-          <span>${baseScores[loser.id] ?? loser.score} pts • ELIMINATED</span>
+          <span>✕ ${wildcardLoser.team.name}</span>
+          <span>${wildcardLoser.score} pts • ELIMINATED</span>
         </div>`;
 
       const btn = document.getElementById('next-stage-btn');
-      btn.textContent = "Proceed to Semifinal 2";
+      btn.textContent = "Start Semi-Final Round (3 Teams)";
       btn.onclick = () => {
         closeModal('round-modal');
-        beginMatch('SF2', bracketState.sf2.teams);
+        beginMatch('SEMI_FINAL', progressionState.semiFinal.teams);
       };
 
-    } else if (currentStage === 'SF2') {
-      const winner = qualifiedTeams[0];
-      const loser = eliminatedTeams[0];
-      bracketState.sf2.winner = winner;
-      bracketState.sf2.loser = loser;
-      bracketState.sf2.scores = baseScores;
-      bracketState.sf2.completed = true;
+    } else if (currentStage === 'WILDCARD_TIE') {
+      // Winner of the 2nd-place tie-breaker claims the 3rd Semi-Final spot
+      const wildcardWinner = orderedTeams[2];
+      const wildcardLoser = orderedTeams[3];
+      const grpAWinner = progressionState.groupA.standings[0].team;
+      const grpBWinner = progressionState.groupB.standings[0].team;
 
-      bracketState.final.teams = [bracketState.sf1.winner, bracketState.sf2.winner];
-      renderLiveBracket();
+      [progressionState.groupA.standings[1], progressionState.groupB.standings[1]].forEach(entry => {
+        if (entry.team.id === wildcardWinner.id) {
+          entry.qualified = true;
+          entry.label = 'Semi-Finalist #3 (Wildcard Q)';
+        } else {
+          entry.qualified = false;
+          entry.label = 'Eliminated';
+        }
+      });
 
-      document.getElementById('modal-round-title').textContent = "Semifinal 2 Complete!";
+      progressionState.semiFinal.teams = [grpAWinner, grpBWinner, wildcardWinner];
+      renderLiveProgression();
+
+      document.getElementById('modal-round-title').textContent = "Wildcard Decided — 3 Semi-Finalists Set!";
       document.getElementById('modal-round-subtitle').textContent =
-        `Grand Final Set: ${bracketState.sf1.winner.name} vs ${bracketState.sf2.winner.name}!`;
+        `${wildcardWinner.name} wins the tie-breaker and joins ${grpAWinner.name} & ${grpBWinner.name} in the Semi-Final!`;
 
+      progressionState.semiFinal.teams.forEach((t, idx) => {
+        standingsEl.innerHTML += `
+          <div class="standing-row qualified">
+            <span>✅ Semi-Finalist #${idx + 1}: ${t.name}</span>
+            <span>QUALIFIED</span>
+          </div>`;
+      });
       standingsEl.innerHTML += `
-        <div class="standing-row qualified">
-          <span>✅ ${winner.name}</span>
-          <span>${baseScores[winner.id] ?? winner.score} pts • FINALIST</span>
-        </div>
         <div class="standing-row eliminated">
-          <span>✕ ${loser.name}</span>
-          <span>${baseScores[loser.id] ?? loser.score} pts • ELIMINATED</span>
+          <span>✕ ${wildcardLoser.name}</span>
+          <span>ELIMINATED</span>
         </div>`;
 
       const btn = document.getElementById('next-stage-btn');
-      btn.textContent = "Start Grand Final";
+      btn.textContent = "Start Semi-Final Round (3 Teams)";
       btn.onclick = () => {
         closeModal('round-modal');
-        beginMatch('FINAL', bracketState.final.teams);
+        beginMatch('SEMI_FINAL', progressionState.semiFinal.teams);
+      };
+
+    } else if (currentStage === 'SEMI_FINAL') {
+      // Top 2 teams out of 3 advance to the Grand Final!
+      const finalists = orderedTeams.slice(0, 2);
+      const eliminated = orderedTeams[2];
+
+      progressionState.semiFinal.standings = orderedTeams.map(t => ({
+        team: t,
+        score: baseScores[t.id] ?? t.score
+      }));
+      progressionState.semiFinal.completed = true;
+      progressionState.final.teams = finalists;
+      renderLiveProgression();
+
+      document.getElementById('modal-round-title').textContent = "Semi-Final Complete — 2 Finalists Set!";
+      document.getElementById('modal-round-subtitle').textContent =
+        `${finalists[0].name} and ${finalists[1].name} qualify for the Grand Final!`;
+
+      finalists.forEach((t, idx) => {
+        standingsEl.innerHTML += `
+          <div class="standing-row qualified">
+            <span>✅ Finalist #${idx + 1}: ${t.name}</span>
+            <span>${baseScores[t.id] ?? t.score} pts • FINALIST</span>
+          </div>`;
+      });
+      standingsEl.innerHTML += `
+        <div class="standing-row eliminated">
+          <span>✕ ${eliminated.name}</span>
+          <span>${baseScores[eliminated.id] ?? eliminated.score} pts • ELIMINATED</span>
+        </div>`;
+
+      const btn = document.getElementById('next-stage-btn');
+      btn.textContent = "Start Grand Final (2 Teams)";
+      btn.onclick = () => {
+        closeModal('round-modal');
+        beginMatch('FINAL', progressionState.final.teams);
       };
 
     } else if (currentStage === 'FINAL') {
-      const champion = qualifiedTeams[0];
-      const runnerUp = eliminatedTeams[0];
-      bracketState.final.winner = champion;
-      bracketState.final.loser = runnerUp;
-      bracketState.final.scores = baseScores;
-      bracketState.final.completed = true;
-      renderLiveBracket();
+      const champion = orderedTeams[0];
+      const runnerUp = orderedTeams[1];
+
+      progressionState.final.winner = champion;
+      progressionState.final.runnerUp = runnerUp;
+      progressionState.final.scores = baseScores;
+      progressionState.final.completed = true;
+      renderLiveProgression();
       launchConfetti();
 
-      document.getElementById('modal-round-title').textContent = `🏆 TOURNAMENT CHAMPION: ${champion.name}!`;
+      document.getElementById('modal-round-title').textContent = `🏆 QUIZ CHAMPION: ${champion.name}!`;
       document.getElementById('modal-round-subtitle').textContent =
         `${champion.name} wins the Grand Final Championship!`;
 
@@ -1820,7 +1931,7 @@
         </div>`;
 
       const btn = document.getElementById('next-stage-btn');
-      btn.textContent = "Host New Tournament";
+      btn.textContent = "Host New Quiz";
       btn.onclick = () => location.reload();
     }
 
@@ -1889,12 +2000,6 @@
     if (getRemainingQuestionCount() === 0) return;
     activeMatchTeams[activeTeamIndex].lifelines.flip = false;
     SoundFX.select();
-    const replacement = drawNextCategoryQuestion();
-    if (!replacement) return;
-    if (!isTieBreaker && (currentStage === 'GROUP_A' || currentStage === 'GROUP_B')) {
-      sharedRoundQuestions[questionNumberInTurn] = replacement;
-    }
-    currentQuestion = replacement;
     loadTurnQuestion();
   }
 
@@ -1920,3 +2025,4 @@
 </script>
 </body>
 </html>
+```[cite: 1]
